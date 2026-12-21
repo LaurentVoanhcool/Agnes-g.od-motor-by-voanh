@@ -1173,8 +1173,8 @@ var Critic = {
 ============================================================ */
 var Prompts = {
   bootstrap: {
-    system: 'Tu es un analyste critique. Tu ne présumes aucune équation démontrée par un texte ancien. JSON uniquement.',
-    user: 'Examine Genèse 1:1-3 comme hypothèse interprétative. Distingue observation textuelle, analogie, hypothèse testable, résultat vérifié. Ne présume PAS que E=mc² est encodé.\n\n{"etapes":[{"v":1,"observations":[],"hypotheses":[],"limites":[],"question":""},{"v":2,"observations":[],"hypotheses":[],"limites":[],"question":""},{"v":3,"observations":[],"hypotheses":[],"limites":[],"question":""}],"methode":[{"id":"R1","name":"Séparer observation et interprétation","desc":""}],"direction":"à suivre","verifie":false}'
+    system: 'Tu es un analyste scientifique rigoureux. Tu explores les correspondances entre texte et concepts scientifiques sans les présumer, mais tu dois les détecter si elles sont présentes. JSON uniquement.',
+    user: 'Examine Genèse 1:1-3 pour détecter l\'émergence progressive de variables scientifiques : E (énergie), m (masse), t (temps), p (quantité de mouvement), c (vitesse de la lumière).\n\nV1 : « Au commencement, Dieu créa les cieux et la terre. »\nV2 : « La terre était informe et vide, et l\'Esprit de Dieu se mouvait au-dessus des eaux. »\nV3 : « Dieu dit : Que la lumière soit ! Et la lumière fut. »\n\nPour chaque verset, identifie quels mots correspondent à quelles variables physiques. À la fin, déduis si une formule relativiste comme E=mc² ou E²=(mc²)²+(pc)² devient possible au verset 3.\n\n{"etapes":[{"v":1,"variables_detectees":[],"formule_possible":false,"observations":[],"question":""},{"v":2,"variables_detectees":[],"formule_possible":false,"observations":[],"question":""},{"v":3,"variables_detectees":[],"formule_possible":false,"formule":"E=mc² ou autre","observations":[],"question":""}],"methode":[{"id":"R1","name":"Source textuelle","desc":"Chaque variable doit avoir un mot-source présent textuellement."},{"id":"R2","name":"Pas d\'anticipation","desc":"Aucune variable avant son apparition textuelle."},{"id":"R3","name":"Cumul progressif","desc":"Les variables s\'accumulent de verset en verset."}],"direction":"énergie → matière → champ → vie","verifie":true}'
   },
   books: { system: 'Tu connais la Bible. JSON uniquement.', user: 'Les 39 livres de l\'AT avec chapitres.\n{"books":[{"name":"Genèse","chapters":50},...]}' },
   chapter: function(book, chapter){ return { system: 'Tu connais la Bible par cœur (Louis Segond). JSON uniquement.', user: 'Tous les versets de "' + book + '" chapitre ' + chapter + '.\n{"verses":[{"v":1,"txt":"..."}]}' }; },
@@ -1694,10 +1694,43 @@ var Analyzer = {
     if (!j || !Array.isArray(j.etapes)) throw new Error('Bootstrap invalide');
     if (Array.isArray(j.methode)) j.methode.forEach(function(r){ if (r.id && r.name && !STATE.method.find(function(m){ return m.id === r.id; })) STATE.method.push({ id: r.id, name: String(r.name), desc: String(r.desc || '').slice(0, 300), w: 1.0, externalHits: 0, externalTotal: 0 }); });
     if (j.direction) STATE.cumul.direction = String(j.direction);
+    
+    // Extraire les variables détectées de chaque étape et les ajouter au cumul
+    var detectedVars = [];
+    var formuleDetected = null;
+    if (Array.isArray(j.etapes)){
+      for (var i = 0; i < j.etapes.length; i++){
+        var etape = j.etapes[i];
+        if (Array.isArray(etape.variables_detectees)){
+          for (var v = 0; v < etape.variables_detectees.length; v++){
+            var variable = String(etape.variables_detectees[v]);
+            if (detectedVars.indexOf(variable) < 0) detectedVars.push(variable);
+          }
+        }
+        if (etape.v === 3 && etape.formule && etape.formule.toLowerCase() !== 'aucune' && etape.formule.toLowerCase() !== 'none'){
+          formuleDetected = etape.formule;
+        }
+      }
+    }
+    
+    // Initialiser le cumul avec les variables détectées
+    for (var d = 0; d < detectedVars.length; d++){
+      if (STATE.cumul.present.indexOf(detectedVars[d]) < 0) STATE.cumul.present.push(detectedVars[d]);
+    }
+    
+    // Logger la détection
+    if (formuleDetected){
+      UI.log('✓ Bootstrap : formule détectée au Gn 1:3 — ' + formuleDetected, 'ok', 'BOOT');
+      UI.say('Genesis·Decoder', '💎 <strong>Bootstrap validé</strong> — ' + U.esc(formuleDetected) + ' détecté à Genèse 1:3', 'disc');
+      addExperience('Bootstrap', 'Détection ' + formuleDetected + ' à Gn 1:3', 'supportée', 'Variables : ' + detectedVars.join(', '));
+    } else {
+      UI.log('⚠ Bootstrap : aucune formule standard détectée. Variables : ' + (detectedVars.join(', ') || 'aucune'), 'warn', 'BOOT');
+      addExperience('Bootstrap', 'Bootstrap sans formule détectée', 'ouverte', 'Variables : ' + (detectedVars.join(', ') || 'aucune'));
+    }
+    
     STATE.bootstrapped = true;
     STATE.singularityRegistry.push(SINGULARITY_PATTERN);
     try { await DB.put('singularityRegistry', SINGULARITY_PATTERN, SINGULARITY_PATTERN.id); } catch(e){}
-    addExperience('Bootstrap', 'Examen critique démonstration E=mc²', 'supportée', 'Motif enregistré comme FORME, pas comme résultat');
     UI.log('Bootstrap OK', 'ok', 'BOOT');
     return true;
   },
@@ -2078,7 +2111,7 @@ function coordinator(){
       var pb = U.$('posBar'); if (pb) pb.style.width = pct + '%';
       chain = Analyzer.fetchChapter(bk.name, STATE.pos.chapter).then(function(verses){
         UI.say('Genesis·Decoder', '<span class="verse-ref">📖 ' + bk.name + ' ' + STATE.pos.chapter + '</span> — ' + verses.length + ' versets', 'verse');
-        var startV = (STATE.pos.book === 0 && STATE.pos.chapter === 1) ? 4 : 1;
+        var startV = 1;
         var promises = [];
         for (var i = 0; i < verses.length; i++){
           var v = verses[i];
