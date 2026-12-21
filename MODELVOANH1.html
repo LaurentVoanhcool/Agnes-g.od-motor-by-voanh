@@ -971,7 +971,10 @@ var SEED_LENSES = [
   { id:'L6', code:'MYSTERE', lbl:'Mystère scientifique', status:'core', p:{n:0,avg:0,best:0}, q:"À quel mystère scientifique ACTUEL ce verset fait-il écho ?" },
   { id:'L7', code:'INVENTION', lbl:'Piste d\'invention', status:'core', p:{n:0,avg:0,best:0}, q:"Quelle invention ou protocole expérimental concret découle de cette lecture ?" },
   { id:'L8', code:'SIMILITUDE', lbl:'Similitude existante', status:'core', p:{n:0,avg:0,best:0}, q:"Le cumul reproduit-il une formule EXISTANTE IDENTIFIÉE ? Si oui : formule, référence complète (auteur, année, revue, DOI/arXiv), correspondance. Sinon 'aucune'." },
-  { id:'L9', code:'SINGULARITY', lbl:'Complétion relation connue', status:'core', p:{n:0,avg:0,best:0}, q:"Ce verset fournit-il le DERNIER TERME MANQUANT qui rend exprimable une relation DÉJÀ NOMMÉE et RÉFÉRENCÉE ? Si oui : nom, référence complète, correspondance terme-symbole, terme apporté. Sans référence → 'aucune'." }
+  { id:'L9', code:'SINGULARITY', lbl:'Complétion relation connue', status:'core', p:{n:0,avg:0,best:0}, q:"Ce verset fournit-il le DERNIER TERME MANQUANT qui rend exprimable une relation DÉJÀ NOMMÉE et RÉFÉRENCÉE ? Si oui : nom, référence complète, correspondance terme-symbole, terme apporté. Sans référence → 'aucune'." },
+  { id:'L10', code:'NARRATIVE', lbl:'Bloc narratif', status:'core', p:{n:0,avg:0,best:0}, q:"Dans quel BLOC NARRATIF ce verset s'insère-t-il ? Groupe les versets qui forment une unité de sens (parfois plus de 7 lignes). Décris la transition narrative : création → séparation → peuplement → repos. Quel type de narration est proposé ?" },
+  { id:'L11', code:'DIALOGUE', lbl:'Dialogue & destinataire', status:'core', p:{n:0,avg:0,best:0}, q:"Qui parle à qui dans ce verset ? Le texte s'adresse-t-il à une humanité ÉVOLUTIONNÉE, primitive, ou future ? Quel est le dialogue entre le scientifique (lecteur) et le texte ? Que répond le texte au scientifique ?" },
+  { id:'L12', code:'BOUCLE', lbl:'Boucle / retour à l\'état initial', status:'core', p:{n:0,avg:0,best:0}, q:"Ce verset marque-t-il un RETOUR à un état initial (comme le repos qui boucle vers le commencement) ? Y a-t-il une boucle narrative : fin qui rejoue le début ? Décris la boucle si présente." }
 ];
 var DEEP_LENSES = [
   { id:'D1', code:'BIOL_INFO', lbl:'Information biologique', status:'deep', p:{n:0,avg:0,best:0}, q:"Information biologique : ADN, code génétique, hérédité." },
@@ -1173,8 +1176,8 @@ var Critic = {
 ============================================================ */
 var Prompts = {
   bootstrap: {
-    system: 'Tu es un analyste scientifique rigoureux. Tu explores les correspondances entre texte et concepts scientifiques sans les présumer, mais tu dois les détecter si elles sont présentes. JSON uniquement.',
-    user: 'Examine Genèse 1:1-3 pour détecter l\'émergence progressive de variables scientifiques : E (énergie), m (masse), t (temps), p (quantité de mouvement), c (vitesse de la lumière).\n\nV1 : « Au commencement, Dieu créa les cieux et la terre. »\nV2 : « La terre était informe et vide, et l\'Esprit de Dieu se mouvait au-dessus des eaux. »\nV3 : « Dieu dit : Que la lumière soit ! Et la lumière fut. »\n\nPour chaque verset, identifie quels mots correspondent à quelles variables physiques. À la fin, déduis si une formule relativiste comme E=mc² ou E²=(mc²)²+(pc)² devient possible au verset 3.\n\n{"etapes":[{"v":1,"variables_detectees":[],"formule_possible":false,"observations":[],"question":""},{"v":2,"variables_detectees":[],"formule_possible":false,"observations":[],"question":""},{"v":3,"variables_detectees":[],"formule_possible":false,"formule":"E=mc² ou autre","observations":[],"question":""}],"methode":[{"id":"R1","name":"Source textuelle","desc":"Chaque variable doit avoir un mot-source présent textuellement."},{"id":"R2","name":"Pas d\'anticipation","desc":"Aucune variable avant son apparition textuelle."},{"id":"R3","name":"Cumul progressif","desc":"Les variables s\'accumulent de verset en verset."}],"direction":"énergie → matière → champ → vie","verifie":true}'
+    system: 'Tu es un scientifique adogmatique qui dialogue avec un texte ancien. Tu ne sais pas à l\'avance ce que le texte contient. Tu explores chaque mot comme une variable scientifique potentielle, chaque verbe comme une opération physique. Tu ne cherches AUCUNE formule particulière à l\'avance — tu laisses le texte te guider. JSON uniquement.',
+    user: 'Voici les trois premières lignes d\'un texte ancien. Dialogue avec elles comme un scientifique adogmatique :\n\nLigne 1 : « Au commencement, Dieu créa les cieux et la terre. »\nLigne 2 : « La terre était informe et vide, et l\'Esprit de Dieu se mouvait au-dessus des eaux. »\nLigne 3 : « Dieu dit : Que la lumière soit ! Et la lumière fut. »\n\nPour CHAQUE ligne, réponds comme si tu discutais avec le texte :\n- Quels mots peuvent être lus comme des variables scientifiques ? (chaque variable doit venir d\'un mot présent textuellement)\n- Que dit le texte à un scientifique ? Quelle question pose-t-il ?\n- Quelles variables sont présentes, lesquelles manquent ?\n- Avec les variables cumulées jusqu\'ici, QUELLE(S) FORMULE(S) PHYSIQUE(S) DEVIENNENT EXPRIMABLES ? Si aucune, dis-le honnêtement.\n\nNe cherche pas une formule à l\'avance. Laisse les variables émerger naturellement ligne par ligne et déduis ce qui devient possible à chaque étape.\n\n{"lignes":[{"n":1,"variables":[],"question_du_texte":"","variables_manquantes":[],"formules_exprimables":[],"reaction":""},{"n":2,"variables":[],"question_du_texte":"","variables_manquantes":[],"formules_exprimables":[],"reaction":""},{"n":3,"variables":[],"question_du_texte":"","variables_manquantes":[],"formules_exprimables":[],"reaction":""}],"methode":[{"id":"R1","name":"Source textuelle","desc":"Chaque variable vient d\'un mot présent textuellement."},{"id":"R2","name":"Pas d\'anticipation","desc":"Aucune variable avant son mot-source."},{"id":"R3","name":"Découverte autonome","desc":"Les formules sont découvertes par l\'exploration, pas suggérées."},{"id":"R4","name":"Dialogue","desc":"Le texte pose ses questions, le scientifique y répond."}],"direction":"à découvrir"}'
   },
   books: { system: 'Tu connais la Bible. JSON uniquement.', user: 'Les 39 livres de l\'AT avec chapitres.\n{"books":[{"name":"Genèse","chapters":50},...]}' },
   chapter: function(book, chapter){ return { system: 'Tu connais la Bible par cœur (Louis Segond). JSON uniquement.', user: 'Tous les versets de "' + book + '" chapitre ' + chapter + '.\n{"verses":[{"v":1,"txt":"..."}]}' }; },
@@ -1688,44 +1691,53 @@ var Novel = {
 ============================================================ */
 var Analyzer = {
   bootstrap: async function(){
-    UI.log('Bootstrap critique', 'gold', 'BOOT');
+    UI.log('Bootstrap adogmatique — dialogue avec le texte', 'gold', 'BOOT');
     var raw = await API.text(Prompts.bootstrap.system, Prompts.bootstrap.user, 3000, 0.2);
     var j = Parser.json(raw);
-    if (!j || !Array.isArray(j.etapes)) throw new Error('Bootstrap invalide');
+    if (!j || !Array.isArray(j.lignes)) throw new Error('Bootstrap invalide');
     if (Array.isArray(j.methode)) j.methode.forEach(function(r){ if (r.id && r.name && !STATE.method.find(function(m){ return m.id === r.id; })) STATE.method.push({ id: r.id, name: String(r.name), desc: String(r.desc || '').slice(0, 300), w: 1.0, externalHits: 0, externalTotal: 0 }); });
     if (j.direction) STATE.cumul.direction = String(j.direction);
     
-    // Extraire les variables détectées de chaque étape et les ajouter au cumul
+    // Extraire les variables et formules découverts par l'IA (découverte autonome)
     var detectedVars = [];
-    var formuleDetected = null;
-    if (Array.isArray(j.etapes)){
-      for (var i = 0; i < j.etapes.length; i++){
-        var etape = j.etapes[i];
-        if (Array.isArray(etape.variables_detectees)){
-          for (var v = 0; v < etape.variables_detectees.length; v++){
-            var variable = String(etape.variables_detectees[v]);
+    var formulesDetected = [];
+    var dialogueLog = [];
+    if (Array.isArray(j.lignes)){
+      for (var i = 0; i < j.lignes.length; i++){
+        var ligne = j.lignes[i];
+        if (Array.isArray(ligne.variables)){
+          for (var v = 0; v < ligne.variables.length; v++){
+            var variable = String(ligne.variables[v]);
             if (detectedVars.indexOf(variable) < 0) detectedVars.push(variable);
           }
         }
-        if (etape.v === 3 && etape.formule && etape.formule.toLowerCase() !== 'aucune' && etape.formule.toLowerCase() !== 'none'){
-          formuleDetected = etape.formule;
+        if (Array.isArray(ligne.formules_exprimables)){
+          for (var f = 0; f < ligne.formules_exprimables.length; f++){
+            var formule = String(ligne.formules_exprimables[f]);
+            if (formule && formule.toLowerCase() !== 'aucune' && formule.toLowerCase() !== 'none' && formulesDetected.indexOf(formule) < 0){
+              formulesDetected.push(formule);
+            }
+          }
         }
+        if (ligne.reaction) dialogueLog.push('Ligne ' + ligne.n + ' : ' + String(ligne.reaction).slice(0, 200));
+        if (ligne.question_du_texte) dialogueLog.push('  → Question du texte : ' + String(ligne.question_du_texte).slice(0, 150));
       }
     }
     
-    // Initialiser le cumul avec les variables détectées
+    // Initialiser le cumul avec les variables découvertes
     for (var d = 0; d < detectedVars.length; d++){
       if (STATE.cumul.present.indexOf(detectedVars[d]) < 0) STATE.cumul.present.push(detectedVars[d]);
     }
     
-    // Logger la détection
-    if (formuleDetected){
-      UI.log('✓ Bootstrap : formule détectée au Gn 1:3 — ' + formuleDetected, 'ok', 'BOOT');
-      UI.say('Genesis·Decoder', '💎 <strong>Bootstrap validé</strong> — ' + U.esc(formuleDetected) + ' détecté à Genèse 1:3', 'disc');
-      addExperience('Bootstrap', 'Détection ' + formuleDetected + ' à Gn 1:3', 'supportée', 'Variables : ' + detectedVars.join(', '));
+    // Logger le dialogue et les découvertes
+    for (var dl = 0; dl < dialogueLog.length; dl++) UI.log(dialogueLog[dl], 'info', 'DIALOGUE');
+    if (formulesDetected.length){
+      UI.log('✓ Bootstrap : formule(s) découverte(s) par l\'IA : ' + formulesDetected.join(' ; '), 'ok', 'BOOT');
+      UI.say('Genesis·Decoder', '💎 <strong>Découverte autonome</strong> — l\'IA a trouvé : ' + U.esc(formulesDetected.join(' ; ')), 'disc');
+      addExperience('Bootstrap', 'Découverte autonome : ' + formulesDetected.join(' ; '), 'supportée', 'Variables : ' + detectedVars.join(', '));
     } else {
-      UI.log('⚠ Bootstrap : aucune formule standard détectée. Variables : ' + (detectedVars.join(', ') || 'aucune'), 'warn', 'BOOT');
-      addExperience('Bootstrap', 'Bootstrap sans formule détectée', 'ouverte', 'Variables : ' + (detectedVars.join(', ') || 'aucune'));
+      UI.log('⚠ Bootstrap : aucune formule découverte. Variables : ' + (detectedVars.join(', ') || 'aucune'), 'warn', 'BOOT');
+      addExperience('Bootstrap', 'Bootstrap sans formule découverte', 'ouverte', 'Variables : ' + (detectedVars.join(', ') || 'aucune'));
     }
     
     STATE.bootstrapped = true;
