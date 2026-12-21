@@ -971,7 +971,10 @@ var SEED_LENSES = [
   { id:'L6', code:'MYSTERE', lbl:'Mystère scientifique', status:'core', p:{n:0,avg:0,best:0}, q:"À quel mystère scientifique ACTUEL ce verset fait-il écho ?" },
   { id:'L7', code:'INVENTION', lbl:'Piste d\'invention', status:'core', p:{n:0,avg:0,best:0}, q:"Quelle invention ou protocole expérimental concret découle de cette lecture ?" },
   { id:'L8', code:'SIMILITUDE', lbl:'Similitude existante', status:'core', p:{n:0,avg:0,best:0}, q:"Le cumul reproduit-il une formule EXISTANTE IDENTIFIÉE ? Si oui : formule, référence complète (auteur, année, revue, DOI/arXiv), correspondance. Sinon 'aucune'." },
-  { id:'L9', code:'SINGULARITY', lbl:'Complétion relation connue', status:'core', p:{n:0,avg:0,best:0}, q:"Ce verset fournit-il le DERNIER TERME MANQUANT qui rend exprimable une relation DÉJÀ NOMMÉE et RÉFÉRENCÉE ? Si oui : nom, référence complète, correspondance terme-symbole, terme apporté. Sans référence → 'aucune'." }
+  { id:'L9', code:'SINGULARITY', lbl:'Complétion relation connue', status:'core', p:{n:0,avg:0,best:0}, q:"Ce verset fournit-il le DERNIER TERME MANQUANT qui rend exprimable une relation DÉJÀ NOMMÉE et RÉFÉRENCÉE ? Si oui : nom, référence complète, correspondance terme-symbole, terme apporté. Sans référence → 'aucune'." },
+  { id:'L10', code:'NARRATIVE', lbl:'Bloc narratif', status:'core', p:{n:0,avg:0,best:0}, q:"Dans quel BLOC NARRATIF ce verset s'insère-t-il ? Groupe les versets qui forment une unité de sens (parfois plus de 7 lignes). Décris la transition narrative : création → séparation → peuplement → repos. Quel type de narration est proposé ?" },
+  { id:'L11', code:'DIALOGUE', lbl:'Dialogue & destinataire', status:'core', p:{n:0,avg:0,best:0}, q:"Qui parle à qui dans ce verset ? Le texte s'adresse-t-il à une humanité ÉVOLUTIONNÉE, primitive, ou future ? Quel est le dialogue entre le scientifique (lecteur) et le texte ? Que répond le texte au scientifique ?" },
+  { id:'L12', code:'BOUCLE', lbl:'Boucle / retour à l\'état initial', status:'core', p:{n:0,avg:0,best:0}, q:"Ce verset marque-t-il un RETOUR à un état initial (comme le repos qui boucle vers le commencement) ? Y a-t-il une boucle narrative : fin qui rejoue le début ? Décris la boucle si présente." }
 ];
 var DEEP_LENSES = [
   { id:'D1', code:'BIOL_INFO', lbl:'Information biologique', status:'deep', p:{n:0,avg:0,best:0}, q:"Information biologique : ADN, code génétique, hérédité." },
@@ -982,17 +985,17 @@ var DEEP_LENSES = [
 var SEED_METHOD = [
   { id:'R1', name:'Source textuelle', desc:'Chaque variable vient d\'un mot présent textuellement.', w:1.0, externalHits:0, externalTotal:0 },
   { id:'R2', name:'Pas d\'anticipation', desc:'Aucun objet scientifique avant son mot-source.', w:1.0, externalHits:0, externalTotal:0 },
-  { id:'R3', name:'Pas de sur-simplification', desc:'« lumière » n\'est pas « lumière visible » — c\'est la constante c dans le motif E=mc².', w:1.0, externalHits:0, externalTotal:0 },
+  { id:'R3', name:'Pas de sur-simplification', desc:'Un mot ancien ne doit pas être traduit directement en constante moderne sans argument indépendant.', w:1.0, externalHits:0, externalTotal:0 },
   { id:'R4', name:'Question obligatoire', desc:'Chaque verset révèle SA question.', w:1.0, externalHits:0, externalTotal:0 },
   { id:'R5', name:'Cumul cohérent', desc:'Présents/absents respectés.', w:1.0, externalHits:0, externalTotal:0 },
   { id:'R6', name:'Anti-hallucination', desc:'Toute formule citée DOIT exister publiquement avec référence complète (auteur, année, revue, DOI/arXiv). Sinon « aucune ».', w:1.0, externalHits:0, externalTotal:0, mandatory:true }
 ];
 var SINGULARITY_PATTERN = {
-  id: 'SING-EMC2', name: 'Motif E=mc²', status: 'pattern',
-  description: 'E=mc² illustre une FORME : trois primitives dont la dernière, apportée par un verset, rend exprimable une relation publiée. Ce n\'est pas une preuve que le texte contient l\'équation.',
-  relation: 'E = mc^2',
-  reference: 'Einstein, A. (1905), Annalen der Physik 18, 639-641. DOI: 10.1002/andp.19053231314',
-  rule: 'Le motif est reproductible : chercher des cas où le dernier terme apporté par un verset complète une relation déjà publiée. Le motif n\'établit PAS la vérité de la relation depuis le texte.'
+  id: 'SING-GENERIC', name: 'Motif de complétion', status: 'pattern',
+  description: 'Une relation scientifique publiée peut devenir exprimable quand un texte fournit le dernier terme manquant. Ce motif est reproductible mais n\'établit pas la vérité de la relation depuis le texte.',
+  relation: '',
+  reference: '',
+  rule: 'Chercher des cas où le dernier terme apporté par un verset complète une relation déjà publiée. Le motif n\'établit PAS la vérité de la relation depuis le texte. Les relations sont découvertes par l\'IA, pas suggérées.'
 };
 
 var DEFAULT_VERSE_SYSTEM = 'Tu es un analyste critique en histoire des textes et en sciences. Tu compares interprétations symboliques et concepts scientifiques sans présumer qu\'elles les démontrent.\n\nRÈGLES :\n{rules}\n\nDiscipline :\n1. Chaque variable vient d\'un mot présent textuellement.\n2. Aucune variable avant son mot-source.\n3. Ne transforme pas un mot ancien en définition mathématique moderne sans argument indépendant.\n4. Chaque verset révèle SA question.\n5. Le cumul est respecté.\n6. AUCUNE formule inventée : toute formule citée DOIT être publiée et identifiable (auteur, année, revue, DOI/arXiv). Si tu ne peux pas fournir cette référence, écris "aucune".\n7. Classe chaque proposition : observation / analogie / hypothèse testable / résultat vérifié.\n\nRAISONNEMENT :\nAvant de produire le JSON, raisonne dans <thinking>...</thinking>. Détaille : étymologie des mots-clés si pertinent, dérivation algébrique, contrôle adogmatique, vérification que chaque affirmation a une référence.\n\nAPRÈS </thinking>, produis UNIQUEMENT le JSON, sans texte avant ni après, sans ```json. Échappe les guillemets doubles dans les strings (\\"). N\'utilise jamais de guillemets typographiques "". Tous les champs numériques sont des nombres JSON, jamais des strings. Ne supprime aucun champ du schéma.\n\nSÉQUENCE (dans le JSON) : Question → Variables → Cumul → Formule → Direction → Mystère → Similitude → Invention.\n\nJSON uniquement.';
@@ -1173,8 +1176,8 @@ var Critic = {
 ============================================================ */
 var Prompts = {
   bootstrap: {
-    system: 'Tu es un analyste critique. Tu ne présumes aucune équation démontrée par un texte ancien. JSON uniquement.',
-    user: 'Examine Genèse 1:1-3 comme hypothèse interprétative. Distingue observation textuelle, analogie, hypothèse testable, résultat vérifié. Ne présume PAS que E=mc² est encodé.\n\n{"etapes":[{"v":1,"observations":[],"hypotheses":[],"limites":[],"question":""},{"v":2,"observations":[],"hypotheses":[],"limites":[],"question":""},{"v":3,"observations":[],"hypotheses":[],"limites":[],"question":""}],"methode":[{"id":"R1","name":"Séparer observation et interprétation","desc":""}],"direction":"à suivre","verifie":false}'
+    system: 'Tu es un scientifique adogmatique qui dialogue avec un texte ancien. Tu ne sais pas à l\'avance ce que le texte contient. Tu explores chaque mot comme une variable scientifique potentielle, chaque verbe comme une opération physique. Tu ne cherches AUCUNE formule particulière à l\'avance — tu laisses le texte te guider. JSON uniquement.',
+    user: 'Voici les trois premières lignes d\'un texte ancien. Dialogue avec elles comme un scientifique adogmatique :\n\nLigne 1 : « Au commencement, Dieu créa les cieux et la terre. »\nLigne 2 : « La terre était informe et vide, et l\'Esprit de Dieu se mouvait au-dessus des eaux. »\nLigne 3 : « Dieu dit : Que la lumière soit ! Et la lumière fut. »\n\nPour CHAQUE ligne, réponds comme si tu discutais avec le texte :\n- Quels mots peuvent être lus comme des variables scientifiques ? (chaque variable doit venir d\'un mot présent textuellement)\n- Que dit le texte à un scientifique ? Quelle question pose-t-il ?\n- Quelles variables sont présentes, lesquelles manquent ?\n- Avec les variables cumulées jusqu\'ici, QUELLE(S) FORMULE(S) PHYSIQUE(S) DEVIENNENT EXPRIMABLES ? Si aucune, dis-le honnêtement.\n\nNe cherche pas une formule à l\'avance. Laisse les variables émerger naturellement ligne par ligne et déduis ce qui devient possible à chaque étape.\n\n{"lignes":[{"n":1,"variables":[],"question_du_texte":"","variables_manquantes":[],"formules_exprimables":[],"reaction":""},{"n":2,"variables":[],"question_du_texte":"","variables_manquantes":[],"formules_exprimables":[],"reaction":""},{"n":3,"variables":[],"question_du_texte":"","variables_manquantes":[],"formules_exprimables":[],"reaction":""}],"methode":[{"id":"R1","name":"Source textuelle","desc":"Chaque variable vient d\'un mot présent textuellement."},{"id":"R2","name":"Pas d\'anticipation","desc":"Aucune variable avant son mot-source."},{"id":"R3","name":"Découverte autonome","desc":"Les formules sont découvertes par l\'exploration, pas suggérées."},{"id":"R4","name":"Dialogue","desc":"Le texte pose ses questions, le scientifique y répond."}],"direction":"à découvrir"}'
   },
   books: { system: 'Tu connais la Bible. JSON uniquement.', user: 'Les 39 livres de l\'AT avec chapitres.\n{"books":[{"name":"Genèse","chapters":50},...]}' },
   chapter: function(book, chapter){ return { system: 'Tu connais la Bible par cœur (Louis Segond). JSON uniquement.', user: 'Tous les versets de "' + book + '" chapitre ' + chapter + '.\n{"verses":[{"v":1,"txt":"..."}]}' }; },
@@ -1203,7 +1206,7 @@ var Prompts = {
     }
 
     var user = 'VERSET (' + ref + ') : « ' + verse.txt + ' »\n\nCUMUL PRÉSENT : ' + JSON.stringify(cumul.present) + '\nCUMUL ABSENT : ' + JSON.stringify(cumul.absent || []) + '\nDOMAINES : ' + JSON.stringify((cumul.domains || []).slice(-15)) + hebBlock + ragBlock + '\n\nANGLE (' + lens.code + ') — ' + lens.lbl + ' :\n' + lens.q + deepBlock +
-      '\n\nÉtape 1 : raisonne dans <thinking>...</thinking> (étymologie, dérivation, contrôle adogmatique, vérification des références).\n\nÉtape 2 : produis UNIQUEMENT le JSON, sans ```json.\n\n{"angle":"' + lens.code + '","question":"","reponse":"","domaine":"","formule":"","present":[],"absent":[],"mystere":"","piste":"","similitude":{"formule":"","reference":"","doi_or_arxiv":"","correspondance":"","confiance":0,"texte":""},"singularity":{"relation":"","reference":"","doi_or_arxiv":"","missing_term":"","terme_verse":"","correspondance":"","confiance":0},"invention":{"formule":"","texte":"","pourquoi":"","lien":"","protocole":""},"decouverte":false,"desc_decouverte":"","rigueur":0,"risque":"faible","coherence":0,"sci":0,"txt_fid":0,"novelty":0,"question_clarity":0,"reasoning":"","image_prompt":""}';
+      '\n\nÉtape 1 : raisonne dans <thinking>...</thinking> (étymologie, dérivation, contrôle adogmatique, vérification des références).\n\nÉtape 2 : produis UNIQUEMENT le JSON, sans ```json.\n\n{"angle":"' + lens.code + '","question":"","reponse":"","domaine":"","formule":"","present":[],"absent":[],"mystere":"","piste":"","narrative":{"bloc":"","transition":"","type_narration":""},"dialogue":{"qui_parle_a_qui":"","destinataire":"","reponse_du_texte":""},"boucle":{"retour_etat_initial":false,"description":""},"similitude":{"formule":"","reference":"","doi_or_arxiv":"","correspondance":"","confiance":0,"texte":""},"singularity":{"relation":"","reference":"","doi_or_arxiv":"","missing_term":"","terme_verse":"","correspondance":"","confiance":0},"invention":{"formule":"","texte":"","pourquoi":"","lien":"","protocole":""},"decouverte":false,"desc_decouverte":"","rigueur":0,"risque":"faible","coherence":0,"sci":0,"txt_fid":0,"novelty":0,"question_clarity":0,"reasoning":"","image_prompt":""}';
     return { system: systemText, user: user, promptVersionId: ps.id };
   },
   keywordExtract: function(reading){
@@ -1688,16 +1691,58 @@ var Novel = {
 ============================================================ */
 var Analyzer = {
   bootstrap: async function(){
-    UI.log('Bootstrap critique', 'gold', 'BOOT');
+    UI.log('Bootstrap adogmatique — dialogue avec le texte', 'gold', 'BOOT');
     var raw = await API.text(Prompts.bootstrap.system, Prompts.bootstrap.user, 3000, 0.2);
     var j = Parser.json(raw);
-    if (!j || !Array.isArray(j.etapes)) throw new Error('Bootstrap invalide');
+    if (!j || !Array.isArray(j.lignes)) throw new Error('Bootstrap invalide');
     if (Array.isArray(j.methode)) j.methode.forEach(function(r){ if (r.id && r.name && !STATE.method.find(function(m){ return m.id === r.id; })) STATE.method.push({ id: r.id, name: String(r.name), desc: String(r.desc || '').slice(0, 300), w: 1.0, externalHits: 0, externalTotal: 0 }); });
     if (j.direction) STATE.cumul.direction = String(j.direction);
+    
+    // Extraire les variables et formules découverts par l'IA (découverte autonome)
+    var detectedVars = [];
+    var formulesDetected = [];
+    var dialogueLog = [];
+    if (Array.isArray(j.lignes)){
+      for (var i = 0; i < j.lignes.length; i++){
+        var ligne = j.lignes[i];
+        if (Array.isArray(ligne.variables)){
+          for (var v = 0; v < ligne.variables.length; v++){
+            var variable = String(ligne.variables[v]);
+            if (detectedVars.indexOf(variable) < 0) detectedVars.push(variable);
+          }
+        }
+        if (Array.isArray(ligne.formules_exprimables)){
+          for (var f = 0; f < ligne.formules_exprimables.length; f++){
+            var formule = String(ligne.formules_exprimables[f]);
+            if (formule && formule.toLowerCase() !== 'aucune' && formule.toLowerCase() !== 'none' && formulesDetected.indexOf(formule) < 0){
+              formulesDetected.push(formule);
+            }
+          }
+        }
+        if (ligne.reaction) dialogueLog.push('Ligne ' + ligne.n + ' : ' + String(ligne.reaction).slice(0, 200));
+        if (ligne.question_du_texte) dialogueLog.push('  → Question du texte : ' + String(ligne.question_du_texte).slice(0, 150));
+      }
+    }
+    
+    // Initialiser le cumul avec les variables découvertes
+    for (var d = 0; d < detectedVars.length; d++){
+      if (STATE.cumul.present.indexOf(detectedVars[d]) < 0) STATE.cumul.present.push(detectedVars[d]);
+    }
+    
+    // Logger le dialogue et les découvertes
+    for (var dl = 0; dl < dialogueLog.length; dl++) UI.log(dialogueLog[dl], 'info', 'DIALOGUE');
+    if (formulesDetected.length){
+      UI.log('✓ Bootstrap : formule(s) découverte(s) par l\'IA : ' + formulesDetected.join(' ; '), 'ok', 'BOOT');
+      UI.say('Genesis·Decoder', '💎 <strong>Découverte autonome</strong> — l\'IA a trouvé : ' + U.esc(formulesDetected.join(' ; ')), 'disc');
+      addExperience('Bootstrap', 'Découverte autonome : ' + formulesDetected.join(' ; '), 'supportée', 'Variables : ' + detectedVars.join(', '));
+    } else {
+      UI.log('⚠ Bootstrap : aucune formule découverte. Variables : ' + (detectedVars.join(', ') || 'aucune'), 'warn', 'BOOT');
+      addExperience('Bootstrap', 'Bootstrap sans formule découverte', 'ouverte', 'Variables : ' + (detectedVars.join(', ') || 'aucune'));
+    }
+    
     STATE.bootstrapped = true;
     STATE.singularityRegistry.push(SINGULARITY_PATTERN);
     try { await DB.put('singularityRegistry', SINGULARITY_PATTERN, SINGULARITY_PATTERN.id); } catch(e){}
-    addExperience('Bootstrap', 'Examen critique démonstration E=mc²', 'supportée', 'Motif enregistré comme FORME, pas comme résultat');
     UI.log('Bootstrap OK', 'ok', 'BOOT');
     return true;
   },
@@ -1749,6 +1794,9 @@ var Analyzer = {
     var sim = j.similitude || {};
     var sing = j.singularity || {};
     var inv = j.invention || null;
+    var narr = j.narrative || {};
+    var dia = j.dialogue || {};
+    var bou = j.boucle || {};
     var r = {
       book: book, chapter: chapter, v: verse.v, ref: ref, verseTxt: verse.txt, deep: deep,
       lens: lens.code, lensLbl: lens.lbl, lensId: lens.id, promptVersionId: p.promptVersionId,
@@ -1761,6 +1809,9 @@ var Analyzer = {
       absent: Array.isArray(j.absent) ? j.absent : [],
       mystere: String(j.mystere || '').slice(0, 250),
       piste: String(j.piste || '').slice(0, 250),
+      narrative: { bloc: String(narr.bloc || '').slice(0, 200), transition: String(narr.transition || '').slice(0, 300), type_narration: String(narr.type_narration || '').slice(0, 200) },
+      dialogue: { qui_parle_a_qui: String(dia.qui_parle_a_qui || '').slice(0, 200), destinataire: String(dia.destinataire || '').slice(0, 200), reponse_du_texte: String(dia.reponse_du_texte || '').slice(0, 300) },
+      boucle: { retour_etat_initial: !!bou.retour_etat_initial, description: String(bou.description || '').slice(0, 300) },
       similitude: { formule: String(sim.formule || '').slice(0, 300), reference: String(sim.reference || '').slice(0, 250), doi_or_arxiv: String(sim.doi_or_arxiv || '').slice(0, 120), correspondance: String(sim.correspondance || '').slice(0, 400), confiance: U.clamp(sim.confiance, 0, 10), texte: String(sim.texte || '').slice(0, 500) },
       singularity: { relation: String(sing.relation || '').slice(0, 200), reference: String(sing.reference || '').slice(0, 250), doi_or_arxiv: String(sing.doi_or_arxiv || '').slice(0, 120), missing_term: String(sing.missing_term || '').slice(0, 100), terme_verse: String(sing.terme_verse || '').slice(0, 150), correspondance: String(sing.correspondance || '').slice(0, 400), confiance: U.clamp(sing.confiance, 0, 10) },
       invention: inv ? { formule: String(inv.formule || '').slice(0, 300), texte: String(inv.texte || '').slice(0, 500), pourquoi: String(inv.pourquoi || '').slice(0, 400), lien: String(inv.lien || '').slice(0, 300), protocole: String(inv.protocole || '').slice(0, 400) } : null,
@@ -2078,7 +2129,7 @@ function coordinator(){
       var pb = U.$('posBar'); if (pb) pb.style.width = pct + '%';
       chain = Analyzer.fetchChapter(bk.name, STATE.pos.chapter).then(function(verses){
         UI.say('Genesis·Decoder', '<span class="verse-ref">📖 ' + bk.name + ' ' + STATE.pos.chapter + '</span> — ' + verses.length + ' versets', 'verse');
-        var startV = (STATE.pos.book === 0 && STATE.pos.chapter === 1) ? 4 : 1;
+        var startV = 1;
         var promises = [];
         for (var i = 0; i < verses.length; i++){
           var v = verses[i];
@@ -2442,23 +2493,18 @@ var Renderer = {
     html += '</div>';
     var entries = STATE.singularityRegistry.filter(function(s){
       if (STATE.filterSing === 'all') return true;
-      if (s.id === 'SING-EMC2') return STATE.filterSing === 'all';
       return s.status === STATE.filterSing;
     });
     if (!entries.length){ html += '<div class="hint">Aucune entrée pour ce filtre.</div>'; }
     else {
       for (var i = entries.length - 1; i >= 0; i--){
         var s = entries[i];
-        if (s.id === 'SING-EMC2'){
-          html += '<div class="sing-card"><div class="st">✦ ' + U.esc(s.name) + ' (MOTIF DE RÉFÉRENCE)</div><div class="ref">' + U.esc(s.description) + '</div><div class="map">' + U.esc(s.rule) + '</div><div class="ref" style="margin-top:6px">Relation : ' + U.tex(s.relation, false) + '<br>Référence : ' + U.esc(s.reference) + '</div></div>';
-        } else {
-          html += '<div class="sing-card"><div class="st">' + U.esc(s.relation || s.id) + '</div><div class="ref">' + U.esc(s.ref) + ' · conf ' + s.confiance + '/10 · ' + U.esc(s.status) + '</div>' +
-            (s.missing_term ? '<div class="ref">Terme manquant : ' + U.esc(s.missing_term) + '</div>' : '') +
-            (s.terme_verse ? '<div class="ref">Terme apporté : ' + U.esc(s.terme_verse) + '</div>' : '') +
-            (s.correspondance ? '<div class="map">' + U.esc(s.correspondance) + '</div>' : '') +
-            '<div class="ref" style="margin-top:6px">Réf : ' + U.esc(s.reference || '—') + '</div>' +
-            '<div class="ref" style="color:#d8983f;margin-top:4px">' + U.esc(s.note || '') + '</div></div>';
-        }
+        html += '<div class="sing-card"><div class="st">' + U.esc(s.relation || s.name || s.id) + '</div><div class="ref">' + U.esc(s.ref || s.description || '') + ' · conf ' + (s.confiance || 0) + '/10 · ' + U.esc(s.status) + '</div>' +
+          (s.missing_term ? '<div class="ref">Terme manquant : ' + U.esc(s.missing_term) + '</div>' : '') +
+          (s.terme_verse ? '<div class="ref">Terme apporté : ' + U.esc(s.terme_verse) + '</div>' : '') +
+          (s.correspondance ? '<div class="map">' + U.esc(s.correspondance) + '</div>' : '') +
+          '<div class="ref" style="margin-top:6px">Réf : ' + U.esc(s.reference || '—') + '</div>' +
+          '<div class="ref" style="color:#d8983f;margin-top:4px">' + U.esc(s.note || s.rule || '') + '</div></div>';
       }
     }
     v.innerHTML = html;
